@@ -16,6 +16,18 @@ A **Physics-Informed Neural Network (PINN)** surrogate and gradient-based shape 
 | **`euler_pinn_v2.pt`** | **Inviscid Euler** (`src/physics/euler.py`) | **8** | **3.46%** | Solves steady 2D axisymmetric inviscid conservation (mass, radial/axial momentum, energy) with zero viscosity. Achieves the lowest $L_2$ error (**3.46%**) because shock/expansion waves in the supersonic core are sharply captured without boundary-layer stiffness. **Recommended for quantitative thrust, $I_{sp}$, and shape optimization.** |
 | **`ns_pinn_v2.pt`** | **Viscous Navier–Stokes** (`src/physics/navier_stokes.py`) | **9** (`bl_feat=0.03`) | **6.22%** | Adds viscous shear stress, wall no-slip conditions, and a boundary-layer feature (`bl_feat=0.03`). The extra +2.76% $L_2$ error comes from steep velocity gradients near the nozzle wall. **Recommended for qualitative viscous boundary-layer & wall-shear trend analysis.** |
 
+#### Key Model Checkpoints (Progression & Variants)
+*(25+ `.pt` checkpoints were trained during iterative development; the 7 primary milestones are summarized below:)*
+| Checkpoint | Formulation | Input Dim | Role & Key Milestone |
+| :--- | :--- | :--- | :--- |
+| **`euler_pinn_v2.pt`** | Inviscid Euler | 8 | Primary validated baseline (`l2_u = 3.46%`); used for thrust, $I_{sp}$, and shape optimization. |
+| **`euler_pinn_v3.pt`** | Inviscid Euler | 8 | Refined 8-input Euler iteration with improved shock/expansion core stability. |
+| **`euler_pinn_8k_mdot_v2.pt`** | Inviscid Euler | 8 | 8k-collocation fine-tuned variant enforcing strict throat mass-flow ($\dot{m}$) conservation. |
+| **`euler_pinn_v4_11d.pt` – `v18_11d.pt`** | Inviscid Euler | 11 | Extended 11-input parametric family (`v4`–`v18`) covering broader geometric/operating variations. |
+| **`ns_pinn_v2.pt`** | Viscous Navier–Stokes | 9 (`bl_feat=0.03`) | Primary viscous baseline (`l2_u = 6.22%`); captures wall boundary-layer & shear trends. |
+| **`ns_pinn_v3.pt`** | Viscous Navier–Stokes | 9 | Updated viscous NS checkpoint with tuned wall-shear and separation sensitivity. |
+| **`viscous_pinn_v1.pt`** | Viscous Navier–Stokes | 9 | Initial viscous PINN prototype used to benchmark boundary-layer stiffness vs. Euler. |
+
 #### Why Euler vs. Navier–Stokes Differ
 - **Inviscid Euler (`euler_pinn_v2.pt`):** Treats the core flow as frictionless ($\mu = 0$), making the PDE residuals smoother and easier for the PINN to converge—ideal for rapid parametric sweeps and gradient-based Rao bell contour optimization.
 - **Viscous Navier–Stokes (`ns_pinn_v2.pt`):** Incorporates viscous dissipation and boundary-layer thickness (`bl_feat`), capturing near-wall momentum deficit and separation tendencies at the cost of higher training stiffness.
