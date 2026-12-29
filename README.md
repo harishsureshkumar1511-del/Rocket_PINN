@@ -97,7 +97,7 @@ The repository includes a built-in Python HTTP/Web UI (`scripts/app.py`) that co
   python scripts/app.py --port 8081
   ```
 - Open **`http://127.0.0.1:8081`** in your browser.
-- *(Note: `.pt` model checkpoints are excluded from GitHub to keep the repository lightweight. If you clone this repo fresh, first train a checkpoint via `python scripts/run_pipeline.py --mode train --euler` or place your `.pt` file in `artifacts/` before launching the UI.)*
+- *(Note: Pre-trained `.pt` checkpoints are hosted on the [**v1.0.0 GitHub Release**](https://github.com/harishsureshkumar1511-del/Rocket_PINN/releases/tag/v1.0.0). Download `euler_pinn_v2.pt` and `ns_pinn_v2.pt` into `artifacts/` before launching the UI, or train your own via `python scripts/run_pipeline.py --mode train --euler`.)*
 
 ---
 
