@@ -40,6 +40,11 @@ A **Physics-Informed Neural Network (PINN)** surrogate and gradient-based shape 
 
 *Full optimization JSONs, OpenFOAM `blockMeshDict` cases, `mach_contour.png`, and literature benchmark reports are available in `artifacts/`.*
 
+### 3. Flow-Field Visualizations
+| Euler Mach Contour | Unseen Navier–Stokes Mach Contour |
+| :---: | :---: |
+| ![Euler Mach Contour](artifacts/mach_contour.png) | ![NS Mach Contour](artifacts/test_unseen_ns_mach.png) |
+
 ---
 
 ## Repository Structure
