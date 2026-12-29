@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+*.tmp
+01_Rocket_Nozzle_Optimization/
+02_Physics_Informed_Neural_Networks/
+03_Rocket_Nozzle_PINN_Hybrid/
+Rocket/*.xlsx

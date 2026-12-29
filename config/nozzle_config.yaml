@@ -1,0 +1,31 @@
+# Rocket Nozzle PINN Configuration (Strict SI Units)
+
+gas:
+  gamma: 1.22          # Specific heat ratio (typical rocket exhaust, e.g. LOX/RP-1 or LOX/CH4)
+  R: 350.0             # Specific gas constant [J/(kg*K)]
+  P0: 5.0e6            # Chamber stagnation pressure [Pa] (5 MPa)
+  T0: 3200.0           # Chamber stagnation temperature [K]
+
+nozzle_design_bounds:
+  r_t: [0.004, 0.08]         # Throat radius [m]
+  epsilon: [2.0, 40.0]       # Expansion ratio (A_e / A_t)
+  theta_n_deg: [20.0, 40.0]  # Initial parabolic divergence angle [deg]
+  theta_e_deg: [5.0, 15.0]   # Exit wall angle [deg]
+  length_frac: [0.75, 0.90]  # Rao bell length fraction relative to 15-deg conical nozzle
+  Rc_ratio: [0.625, 2.0]     # Throat circular-arc radius ratio (Rc / r_t)
+  P0: [300000.0, 10000000.0] # Chamber stagnation pressure [Pa]
+  T0: [280.0, 3600.0]        # Chamber stagnation temperature [K]
+  gamma: [1.15, 1.42]        # Specific heat ratio
+
+model:
+  hidden_layers: 6
+  hidden_dim: 384
+  activation: "tanh"
+
+training:
+  adam_epochs: 8000
+  adam_lr: 1.0e-3
+  lbfgs_max_iter: 1500
+  n_collocation: 16384
+  n_boundary: 2048
+  seed: 42
