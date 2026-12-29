@@ -10,11 +10,15 @@ A **Physics-Informed Neural Network (PINN)** surrogate and gradient-based shape 
 
 ## Key Results & Benchmarks
 
-### 1. Surrogate Accuracy (vs. OpenFOAM 2D Axisymmetric Fields)
-| Solver Formulation | Input Dim | Relative $L_2$ Velocity Error (`l2_u`) | Intended Use |
-| :--- | :--- | :--- | :--- |
-| **Euler PINN (`euler_pinn_v2`)** | 8 | **3.46%** | Quantitative thrust, $I_{sp}$, and shape optimization |
-| **Navier–Stokes PINN (`ns_pinn_v2`)** | 9 (`bl_feat=0.03`) | **6.22%** | Qualitative viscous boundary-layer & shear trends |
+### 1. Surrogate Accuracy & Checkpoint Comparison (vs. OpenFOAM 2D Axisymmetric Fields)
+| Model Checkpoint | Physics Formulation | Input Dim | Relative $L_2$ Velocity Error (`l2_u`) | Key Technical Behavior |
+| :--- | :--- | :--- | :--- | :--- |
+| **`euler_pinn_v2.pt`** | **Inviscid Euler** (`src/physics/euler.py`) | **8** | **3.46%** | Solves steady 2D axisymmetric inviscid conservation (mass, radial/axial momentum, energy) with zero viscosity. Achieves the lowest $L_2$ error (**3.46%**) because shock/expansion waves in the supersonic core are sharply captured without boundary-layer stiffness. **Recommended for quantitative thrust, $I_{sp}$, and shape optimization.** |
+| **`ns_pinn_v2.pt`** | **Viscous Navier–Stokes** (`src/physics/navier_stokes.py`) | **9** (`bl_feat=0.03`) | **6.22%** | Adds viscous shear stress, wall no-slip conditions, and a boundary-layer feature (`bl_feat=0.03`). The extra +2.76% $L_2$ error comes from steep velocity gradients near the nozzle wall. **Recommended for qualitative viscous boundary-layer & wall-shear trend analysis.** |
+
+#### Why Euler vs. Navier–Stokes Differ
+- **Inviscid Euler (`euler_pinn_v2.pt`):** Treats the core flow as frictionless ($\mu = 0$), making the PDE residuals smoother and easier for the PINN to converge—ideal for rapid parametric sweeps and gradient-based Rao bell contour optimization.
+- **Viscous Navier–Stokes (`ns_pinn_v2.pt`):** Incorporates viscous dissipation and boundary-layer thickness (`bl_feat`), capturing near-wall momentum deficit and separation tendencies at the cost of higher training stiffness.
 
 ### 2. Differentiable Shape Optimization Results (`Euler PINN`)
 | Operating Regime | Ambient Pressure ($P_{amb}$) | Optimal Expansion Ratio ($\epsilon$) | $\theta_n$ / $\theta_e$ (deg) | Thrust ($F$) | Specific Impulse ($I_{sp}$) | Thrust Coeff ($C_f$) | Exit Mach ($M_e$) | Separation Penalty |
@@ -73,11 +77,15 @@ pip install -r requirements.txt
   python scripts/benchmark_literature.py
   ```
 
-### 3. Launch Interactive Web UI
-```bash
-python scripts/app.py --port 8081
-```
-Open `http://127.0.0.1:8081` in your browser.
+### 3. Launch Interactive Web UI (`scripts/app.py`)
+The repository includes a built-in Python HTTP/Web UI (`scripts/app.py`) that connects directly to the PyTorch PINN inference and shape-optimization backend:
+- **How it works:** `scripts/app.py` loads the selected `.pt` checkpoint (`euler_pinn_v2.pt` or `ns_pinn_v2.pt`), evaluates the 2D axisymmetric flow field $(u, v, p, T, M)$ on the fly, computes thrust/$I_{sp}$/$C_f$, and renders interactive nozzle contours and Mach plots in the browser.
+- **Start the server:**
+  ```bash
+  python scripts/app.py --port 8081
+  ```
+- Open **`http://127.0.0.1:8081`** in your browser.
+- *(Note: `.pt` model checkpoints are excluded from GitHub to keep the repository lightweight. If you clone this repo fresh, first train a checkpoint via `python scripts/run_pipeline.py --mode train --euler` or place your `.pt` file in `artifacts/` before launching the UI.)*
 
 ---
 
